@@ -4,6 +4,8 @@ import type { RefImage } from '@/lib/types';
 import { isProxiable } from '@/lib/imageHosts';
 import { proxied, type StoreApi } from './store';
 import { Heart, sourceShort } from './Gallery';
+import type { DrawingsApi } from './drawings';
+import { AddDrawing } from './Sketchbook';
 
 // ───────── colour palette extraction (canvas, via the same-origin image proxy)
 async function extractPalette(url: string, n = 6): Promise<string[]> {
@@ -106,6 +108,8 @@ interface Props {
   img: RefImage;
   list: RefImage[];
   store: StoreApi;
+  drawings: DrawingsApi;
+  onSketchbook: () => void;
   onClose: () => void;
   onNavigate: (img: RefImage) => void;
   onSimilar: (img: RefImage) => void;
@@ -114,7 +118,7 @@ interface Props {
   toast: (msg: string) => void;
 }
 
-export function Lightbox({ img, list, store, onClose, onNavigate, onSimilar, onRabbitHole, onMoodboard, toast }: Props) {
+export function Lightbox({ img, list, store, drawings, onSketchbook, onClose, onNavigate, onSimilar, onRabbitHole, onMoodboard, toast }: Props) {
   const { s, actions } = store;
   const { t, stage, handlers, zoomAt, reset } = useZoom(img.id);
   const root = useRef<HTMLDivElement>(null);
@@ -197,6 +201,18 @@ export function Lightbox({ img, list, store, onClose, onNavigate, onSimilar, onR
             <button className="act" onClick={() => onSimilar(img)}>More like this</button>
             <button className="act" onClick={() => onRabbitHole(img)}>Follow the rabbit hole</button>
             {img.seedId && <button className="act" onClick={() => onMoodboard(img)}>Moodboard from this</button>}
+          </div>
+
+          <div className="lb-mine">
+            <h3>My drawing</h3>
+            {drawings.items.some((d) => d.ref.id === img.id) && (
+              <div className="mine-row">
+                {drawings.items.filter((d) => d.ref.id === img.id).map((d) => (
+                  <button key={d.id} onClick={onSketchbook} aria-label="Open your sketchbook"><img src={d.url} alt="Your drawing from this reference" /></button>
+                ))}
+              </div>
+            )}
+            <AddDrawing reference={img} drawings={drawings} toast={toast} />
           </div>
 
           {picking && (

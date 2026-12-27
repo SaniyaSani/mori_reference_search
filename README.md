@@ -30,7 +30,15 @@ GitHub Pages, because the API routes need a server.
 | **Micro worlds** | Diatoms, water bears, spore capsules, wing cells, eggs. |
 | **Rabbit hole** | From any image: the same species, close relatives, what shares its habitat, a similar form, a texture, and how artists once drew it. Each step can be followed further. |
 | **Daily drawing challenge** | One prompt per calendar day, the same for everybody, with four references. |
-| **Library** | Favourites, named collections, saved moodboards and hidden subjects — stored in the browser (`localStorage`). |
+| **Library** | *My drawings* (photos of your own work, each paired with its reference), favourites, named collections, saved moodboards and hidden subjects — all stored in the browser. |
+
+Light and dark mode (☾ in the header, or *Tune → Viewing*; "Follow device" by default).
+
+**My drawings.** In the viewer, "Photograph my drawing" opens the phone camera (`<input capture>`; on a
+computer it opens a file picker) and "From photos" picks an existing picture. The photo is resized in
+the browser to at most 1800 px and stored in IndexedDB on that device together with the reference's
+title, author, licence and link. Nothing is uploaded, so drawings do not sync between devices and are
+lost if the browser's site data is cleared.
 
 In the viewer: zoom and pan (wheel, pinch, double-tap, `+`/`-`), fullscreen, grayscale for value
 studies, a colour palette read from the image, copyable credit line, download where the licence

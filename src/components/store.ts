@@ -10,6 +10,8 @@ export interface Store {
   categories: CategoryId[];
   filters: Filters;
   grayscale: boolean;
+  /** 'auto' follows the device setting. */
+  theme: 'auto' | 'light' | 'dark';
   /** Every image referenced by favourites or collections, by id. */
   saved: Record<string, RefImage>;
   favourites: string[];
@@ -25,7 +27,7 @@ export interface Store {
 
 const KEY = 'mori.v1';
 export const DEFAULTS: Store = {
-  categories: [], filters: { unusual: 55 }, grayscale: false, saved: {}, favourites: [], collections: [], boards: [],
+  categories: [], filters: { unusual: 55 }, grayscale: false, theme: 'auto', saved: {}, favourites: [], collections: [], boards: [],
   hiddenSeeds: [], hiddenTaxa: [], recentSeeds: [], recentTaxa: [], seenIds: [], challengeOpen: true,
 };
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -43,6 +45,13 @@ export function useStore() {
     } catch { /* private mode or corrupted data: start fresh */ }
     setReady(true);
   }, []);
+
+  // 'auto' removes the attribute so the CSS media query decides
+  useEffect(() => {
+    if (!ready) return;
+    const el = document.documentElement;
+    if (s.theme === 'auto') el.removeAttribute('data-theme'); else el.setAttribute('data-theme', s.theme);
+  }, [ready, s.theme]);
 
   const update = useCallback((fn: (prev: Store) => Store) => {
     setS((prev) => {
@@ -62,6 +71,7 @@ export function useStore() {
     setCategories: (categories: CategoryId[]) => update((p) => ({ ...p, categories })),
     setFilters: (filters: Filters) => update((p) => ({ ...p, filters })),
     toggleGray: () => update((p) => ({ ...p, grayscale: !p.grayscale })),
+    setTheme: (theme: Store['theme']) => update((p) => ({ ...p, theme })),
     setChallengeOpen: (challengeOpen: boolean) => update((p) => ({ ...p, challengeOpen })),
     toggleFavourite: (img: RefImage) => update((p) => p.favourites.includes(img.id)
       ? prune({ ...p, favourites: p.favourites.filter((x) => x !== img.id) })

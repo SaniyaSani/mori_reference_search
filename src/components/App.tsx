@@ -7,6 +7,8 @@ import { Card, Masonry, Skeletons, SourcesNote } from './Gallery';
 import { CategoryBar, ChallengeCard, FiltersDrawer, HiddenList, unusualLabel } from './Panels';
 import { Lightbox } from './Lightbox';
 import { Meadow } from './Decor';
+import { useDrawings, type DrawingsApi } from './drawings';
+import { Sketchbook } from './Sketchbook';
 
 type View = 'discover' | 'surprise' | 'moodboard' | 'micro' | 'rabbit' | 'library';
 const NAV: { id: View; label: string; ja: string }[] = [
@@ -115,6 +117,9 @@ export default function App() {
   const open = useCallback((img: RefImage, list: RefImage[]) => setLightbox({ img, list }), []);
   const go = useCallback((v: View) => { setView(v); setLightbox(null); window.scrollTo({ top: 0 }); }, []);
 
+  const drawings = useDrawings();
+  const [libTab, setLibTab] = useState<LibTab>('drawings');
+  const dark = s.theme === 'dark' || (s.theme === 'auto' && typeof window !== 'undefined' && store.ready && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const discover = useFeed('discover', store, view === 'discover');
   const micro = useFeed('micro', store, view === 'micro');
 
@@ -183,6 +188,7 @@ export default function App() {
           ))}
         </nav>
         <div className="top-actions">
+          <button className="btn ghost icon" onClick={() => actions.setTheme(dark ? 'light' : 'dark')} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>{dark ? '☀' : '☾'}</button>
           <button className="btn ghost" onClick={() => setFiltersOpen(true)}>Tune{filterCount ? ` · ${filterCount}` : ''}</button>
           <button className="btn primary" onClick={surprise} disabled={sur.loading}>Surprise me</button>
         </div>
@@ -294,7 +300,7 @@ export default function App() {
           </>
         )}
 
-        {view === 'library' && <Library store={store} favs={favs} onOpen={open} toast={toast} />}
+        {view === 'library' && <Library store={store} favs={favs} onOpen={open} toast={toast} drawings={drawings} tab={libTab} setTab={setLibTab} />}
       </main>
 
       <footer className="foot">
@@ -305,7 +311,8 @@ export default function App() {
       <FiltersDrawer store={store} open={filtersOpen} onClose={() => setFiltersOpen(false)} />
       {lightbox && (
         <Lightbox
-          img={lightbox.img} list={lightbox.list} store={store} toast={toast}
+          img={lightbox.img} list={lightbox.list} store={store} toast={toast} drawings={drawings}
+          onSketchbook={() => { setLibTab('drawings'); go('library'); }}
           onClose={() => setLightbox(null)} onNavigate={(img) => setLightbox((p) => (p ? { ...p, img } : p))}
           onSimilar={(img) => dive(img, 'similar', true)} onRabbitHole={(img) => dive(img, 'wander')}
           onMoodboard={(img) => compose(img.seedId)}
@@ -324,15 +331,16 @@ function Board({ images, favs, onOpen, onFav }: { images: RefImage[]; favs: Set<
   );
 }
 
-function Library({ store, favs, onOpen, toast }: { store: StoreApi; favs: Set<string>; onOpen: (i: RefImage, l: RefImage[]) => void; toast: (m: string) => void }) {
+type LibTab = 'drawings' | 'favourites' | 'collections' | 'boards' | 'hidden';
+
+function Library({ store, favs, onOpen, toast, drawings, tab, setTab }: { store: StoreApi; favs: Set<string>; onOpen: (i: RefImage, l: RefImage[]) => void; toast: (m: string) => void; drawings: DrawingsApi; tab: LibTab; setTab: (t: LibTab) => void }) {
   const { s, actions } = store;
-  const [tab, setTab] = useState<'favourites' | 'collections' | 'boards' | 'hidden'>('favourites');
   const [openCol, setOpenCol] = useState<string | null>(null);
   const [name, setName] = useState('');
   const resolve = (ids: string[]) => ids.map((id) => s.saved[id]).filter(Boolean);
   const favImages = resolve(s.favourites);
   const col = s.collections.find((c) => c.id === openCol);
-  const tabs: [typeof tab, string, number][] = [['favourites', 'Favourites', s.favourites.length], ['collections', 'Collections', s.collections.length], ['boards', 'Moodboards', s.boards.length], ['hidden', 'Hidden', s.hiddenSeeds.length + s.hiddenTaxa.length]];
+  const tabs: [LibTab, string, number][] = [['drawings', 'My drawings', drawings.items.length], ['favourites', 'Favourites', s.favourites.length], ['collections', 'Collections', s.collections.length], ['boards', 'Moodboards', s.boards.length], ['hidden', 'Hidden', s.hiddenSeeds.length + s.hiddenTaxa.length]];
   return (
     <>
       <section className="intro">
@@ -342,6 +350,8 @@ function Library({ store, favs, onOpen, toast }: { store: StoreApi; favs: Set<st
           {tabs.map(([id, label, n]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => { setTab(id); setOpenCol(null); }}>{label} <small>{n}</small></button>)}
         </div>
       </section>
+
+      {tab === 'drawings' && <Sketchbook drawings={drawings} onOpenRef={(i) => onOpen(i, [i])} toast={toast} />}
 
       {tab === 'favourites' && (favImages.length
         ? <Masonry images={favImages} favs={favs} onOpen={(i) => onOpen(i, favImages)} onFav={actions.toggleFavourite} />

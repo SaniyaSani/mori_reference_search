@@ -78,6 +78,11 @@ export function FiltersDrawer({ store, open, onClose }: { store: StoreApi; open:
 
         <fieldset className="fgroup">
           <legend>Viewing</legend>
+          <div className="chips" style={{ marginBottom: 12 }}>
+            {(['auto', 'light', 'dark'] as const).map((t) => (
+              <button key={t} type="button" className={`chip${s.theme === t ? ' on' : ''}`} aria-pressed={s.theme === t} onClick={() => actions.setTheme(t)}>{t === 'auto' ? 'Follow device' : `${t} mode`}</button>
+            ))}
+          </div>
           <label className="switch"><input type="checkbox" checked={s.grayscale} onChange={actions.toggleGray} /> Grayscale — study light and shadow</label>
         </fieldset>
 
