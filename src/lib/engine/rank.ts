@@ -61,6 +61,8 @@ export function scoreImage(img: RefImage, f: Filters): RefImage {
     if (mp >= 8) why.push([0.3, 'high resolution — good for zooming']);
   }
 
+  // community-assessed photographs are reliably sharp and well composed
+  if (text.includes('commons quality image')) { composition = Math.max(composition, 0.9); why.push([0.6, 'assessed as a quality image on Commons']); }
   const junk = hits(text, LEX.junk);
   let score =
     0.24 * unusualFit + 0.1 * silhouette + 0.1 * geometry + 0.1 * texture + 0.11 * anatomy +

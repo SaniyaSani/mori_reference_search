@@ -24,7 +24,7 @@ GitHub Pages, because the API routes need a server.
 
 | Mode | What happens |
 | --- | --- |
-| **Discover** | An endless, irregular gallery. Pick any mix of the 16 categories, or none. |
+| **Discover** | An endless, irregular gallery. Pick any mix of the 17 categories, or none. |
 | **Surprise me** | One unexpected subject, a drawing prompt, and a curated set of real photographs. Needs no input. |
 | **Moodboard** | 4–9 images: a main subject, details, its environment and matching textures. Boards can be saved. |
 | **Micro worlds** | Diatoms, water bears, spore capsules, wing cells, eggs. |
@@ -66,6 +66,11 @@ extremely obscure organisms.
 | [Smithsonian Open Access](https://edan.si.edu/openaccess/apidocs/) | `SMITHSONIAN_API_KEY` | CC0 natural-history illustrations | tested live with the public demo key |
 | [Openverse](https://docs.openverse.org/) | optional | Openly licensed images from many collections | implemented from the API documentation; **not verified end-to-end** — the build machine's shared IP was throttled for anonymous use. With a throttled or missing Openverse the app simply carries on without it. |
 | [Biodiversity Heritage Library](https://www.biodiversitylibrary.org/docs/api3.html) | `BHL_API_KEY` | Plates from historical zoology and botany books | **experimental, untested** (no key was available) |
+
+**Large mammals.** Big animals are usually photographed from far away, so for this category the
+iNaturalist adapter samples from the best-liked observations (`order_by=votes`) and the Commons adapter
+asks only for files the Commons community assessed as *Quality images* or *Featured pictures*
+(`haswbstatement:P6731=…`), falling back to the open search for species with few such files.
 
 Rules the adapters follow:
 

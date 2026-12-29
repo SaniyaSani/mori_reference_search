@@ -29,6 +29,7 @@ function plan(seed: Seed, rnd: () => number, max = 2, regional = false): Provide
   let order: ProviderId[];
   if (seed.kind === 'illustration') order = [...shuffle(able.filter((p) => p !== 'commons' && p !== 'openverse'), rnd), 'commons', 'openverse'];
   else if (seed.taxon && regional) order = ['inaturalist']; // only iNaturalist can truly filter by place
+  else if (seed.quality) order = ['inaturalist', 'commons']; // curated photographs from both
   else if (seed.taxon) order = ['inaturalist', ...(rnd() < 0.55 ? (['commons', 'openverse'] as ProviderId[]) : [])];
   else order = rnd() < 0.75 ? ['commons', 'openverse'] : ['openverse', 'commons'];
   const chosen = order.filter((p) => able.includes(p)).slice(0, max);

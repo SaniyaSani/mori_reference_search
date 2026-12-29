@@ -57,7 +57,9 @@ export const inaturalist: Provider = {
     // Familiar → well-loved observations. Otherwise a true random sample of
     // everything matching, so rarely seen organisms surface as often as popular ones.
     let ttl = 0;
-    if (q.unusual < 20) { p.set('order_by', 'votes'); p.set('page', String(1 + Math.floor(q.rnd() * 4))); ttl = 300; }
+    // Large animals are mostly photographed from far away; for those, draw from the best-liked observations.
+    if (q.seed?.popular && !q.taxonId) { p.set('order_by', 'votes'); p.set('page', String(1 + Math.floor(q.rnd() * (q.unusual >= 60 ? 12 : 6)))); ttl = 300; }
+    else if (q.unusual < 20) { p.set('order_by', 'votes'); p.set('page', String(1 + Math.floor(q.rnd() * 4))); ttl = 300; }
     else p.set('order_by', 'random');
 
     const d = await fetchJson(`${API}/observations?${p}`, { provider: 'inaturalist', ttl });

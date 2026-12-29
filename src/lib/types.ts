@@ -73,7 +73,7 @@ export interface RefImage {
 }
 
 export type CategoryId =
-  | 'wildlife' | 'plants' | 'insects' | 'fungi' | 'herps' | 'birds' | 'micro'
+  | 'wildlife' | 'mammals' | 'plants' | 'insects' | 'fungi' | 'herps' | 'birds' | 'micro'
   | 'jpnature' | 'ruraljp' | 'forests' | 'wabisabi' | 'textures' | 'sciillus'
   | 'jpart' | 'hidden' | 'strange';
 

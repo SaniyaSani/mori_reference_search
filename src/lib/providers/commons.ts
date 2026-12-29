@@ -15,14 +15,18 @@ function phrase(q: ProviderQuery): { text: string; facet: string } {
   const s = q.seed!;
   // Within Japan, only Japanese phrases are used: English text search cannot be limited to a region.
   const wantJa = Boolean(s.ja?.length) && (q.region === 'japan' || !s.text?.length || q.rnd() < 0.4);
-  if (q.region === 'japan' && !wantJa && s.kind === 'photo') return { text: '', facet: '' };
+  if (q.region === 'japan' && !wantJa && s.kind === 'photo' && !s.quality) return { text: '', facet: '' };
   const pool = wantJa ? s.ja! : s.text ?? [];
   const text = pool[Math.floor(q.rnd() * pool.length)] ?? s.label;
   let facet = '';
+  if (s.quality) return { text, facet };
   if (q.season) facet = wantJa ? SEASON_WORDS[q.season].ja : SEASON_WORDS[q.season].en;
   else if (q.colour && q.rnd() < 0.6) facet = wantJa ? '' : COLOUR_WORDS[q.colour];
   return { text, facet };
 }
+
+/** Wikidata statement on Commons files: "Commons quality assessment" = quality image | featured picture. */
+const ASSESSED = 'haswbstatement:P6731=Q63348069|P6731=Q63348049';
 
 async function run(search: string, limit: number, offset: number) {
   const p = new URLSearchParams({
@@ -47,8 +51,16 @@ export const commons: Provider = {
     const limit = Math.min(30, Math.max(q.limit, 10));
     // Sample deeper result pages instead of always taking the most "relevant" (popular) files.
     const offset = q.unusual >= 20 ? Math.floor(q.rnd() * 4) * limit : 0;
-    let pages = await run(facet ? `${text} ${facet}` : text, limit, offset);
-    if (pages.length < 4 && (facet || offset)) pages = pages.concat(await run(text, limit, 0));
+    let pages: any[];
+    if (q.seed?.quality && !q.text) {
+      // curated, well-photographed files only; fall back to the open search if the subject has too few
+      pages = await run(`${text} ${ASSESSED}`, limit, q.rnd() < 0.5 ? 0 : limit);
+      if (pages.length < 4) pages = pages.concat(await run(`${text} ${ASSESSED}`, limit, 0));
+      if (pages.length < 3) pages = pages.concat(await run(text, limit, 0));
+    } else {
+      pages = await run(facet ? `${text} ${facet}` : text, limit, offset);
+      if (pages.length < 4 && (facet || offset)) pages = pages.concat(await run(text, limit, 0));
+    }
 
     // CirrusSearch also matches words buried in page wikitext; keep only files whose
     // visible title, description or categories actually mention the subject.
@@ -82,7 +94,7 @@ export const commons: Provider = {
         author: stripHtml(m.Artist?.value) || ii.user || 'Unknown',
         sourceName: 'Wikimedia Commons', sourceUrl: ii.descriptionurl || `https://commons.wikimedia.org/?curid=${pg.pageid}`,
         license, kind: q.seed?.kind ?? 'photo',
-        tags: String(m.Categories?.value || '').split('|').map((c) => c.toLowerCase()).filter((c) => c && !/^(cc-|license|self-published|files|pages|media|uploaded|taken with|quality|featured|valued)/.test(c)),
+        tags: String(m.Categories?.value || '').split('|').map((c) => c.toLowerCase()).filter((c) => c && !/^(cc-|license|self-published|files|pages|media|uploaded|taken with|quality|featured|valued)/.test(c)).concat(/quality images|featured pictures/i.test(m.Categories?.value || '') ? ['commons quality image'] : []),
         date: stripHtml(m.DateTimeOriginal?.value).slice(0, 10) || undefined,
       }));
     }

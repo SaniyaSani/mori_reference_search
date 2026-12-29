@@ -38,6 +38,10 @@ export interface Seed {
   /** 1 simple shapes … 3 intricate. */
   cx: 1 | 2 | 3;
   stage?: string;
+  /** Wikimedia Commons: only community-assessed "Quality images" / "Featured pictures". */
+  quality?: boolean;
+  /** iNaturalist: sample from well-liked observations instead of purely at random (large animals are often photographed from far away). */
+  popular?: boolean;
 }
 
 export type Habitat =
@@ -149,6 +153,31 @@ export const SEEDS: Seed[] = [
   s('hammerhead-worm', 'hammerhead flatworms', ['wildlife', 'strange', 'hidden'], 5, { taxon: 'Bipalium', text: ['Bipalium hammerhead worm'], ja: ['コウガイビル'], scale: 'macro', moods: ['eerie'], colours: ['ochre', 'brown', 'black'], tags: ['ribbon body', 'fan-shaped head', 'long stripe'], habitat: 'litter', cx: 1 }),
   s('glass-frog', 'glass frogs', ['herps', 'strange'], 5, { taxon: 'Centrolenidae', text: ['Centrolenidae glass frog'], scale: 'macro', moods: ['whimsical', 'mysterious'], colours: ['green', 'white'], tags: ['transparency', 'visible organs', 'leaf underside'], habitat: 'stream' }),
 
+  // ───────── large mammals — iNaturalist's best-liked observations + Commons quality images
+  s('deer', 'deer', ['mammals', 'wildlife'], 1, { taxon: 'Cervidae', text: ['Cervus elaphus', 'Capreolus capreolus', 'Dama dama', 'Odocoileus'], quality: true, popular: true, moods: ['peaceful', 'mysterious'], colours: ['brown', 'ochre'], tags: ['branching antlers', 'slender legs', 'alert ears'], habitat: 'forest' }),
+  s('sika', 'sika deer', ['mammals', 'jpnature', 'wildlife'], 2, { taxon: 'Cervus nippon', text: ['Cervus nippon'], ja: ['ニホンジカ', 'エゾシカ'], quality: true, popular: true, moods: ['peaceful', 'nostalgic'], colours: ['brown', 'white'], tags: ['spotted coat', 'white rump', 'slim neck'], habitat: 'forest' }),
+  s('moose', 'moose and reindeer', ['mammals', 'wildlife'], 2, { taxon: 'Alces alces', text: ['Alces alces', 'Rangifer tarandus'], quality: true, popular: true, moods: ['mysterious', 'melancholic'], colours: ['brown', 'grey'], tags: ['palmate antlers', 'long muzzle', 'heavy shoulders'], habitat: 'wetland' }),
+  s('boar', 'wild boar', ['mammals', 'wildlife'], 2, { taxon: 'Sus scrofa', text: ['Sus scrofa'], ja: ['イノシシ'], quality: true, popular: true, moods: ['whimsical', 'mysterious'], colours: ['brown', 'black'], tags: ['wedge-shaped head', 'bristled back', 'striped piglets'], habitat: 'forest' }),
+  s('bear', 'bears', ['mammals', 'wildlife'], 2, { taxon: 'Ursidae', text: ['Ursus arctos', 'Ursus americanus', 'Ursus thibetanus', 'Ursus maritimus'], ja: ['ヒグマ', 'ツキノワグマ'], quality: true, popular: true, moods: ['mysterious', 'peaceful'], colours: ['brown', 'black', 'white'], tags: ['rounded mass', 'heavy paws', 'small eyes'], habitat: 'forest', cx: 1 }),
+  s('wild-canid', 'foxes, wolves and wild dogs', ['mammals', 'wildlife'], 1, { taxon: 'Canidae', text: ['Vulpes vulpes', 'Canis lupus', 'Lycaon pictus', 'Vulpes lagopus'], ja: ['キタキツネ'], quality: true, popular: true, moods: ['whimsical', 'mysterious'], colours: ['ochre', 'grey', 'white'], tags: ['pointed muzzle', 'brush tail', 'trotting gait'], habitat: 'meadow' }),
+  s('big-cat', 'wild cats', ['mammals', 'wildlife'], 2, { taxon: 'Felidae', text: ['Panthera leo', 'Panthera pardus', 'Lynx lynx', 'Acinonyx jubatus', 'Panthera tigris', 'Puma concolor'], quality: true, popular: true, moods: ['mysterious', 'peaceful'], colours: ['ochre', 'brown', 'black'], tags: ['coiled posture', 'rosette pattern', 'shoulder blades'], habitat: 'meadow', cx: 3 }),
+  s('small-cat', 'small wild cats', ['mammals', 'wildlife', 'strange'], 4, { taxon: 'Felinae', text: ['Otocolobus manul', 'Leptailurus serval', 'Caracal caracal', 'Felis silvestris', 'Prionailurus bengalensis'], ja: ['ツシマヤマネコ'], quality: true, popular: true, moods: ['whimsical', 'mysterious'], colours: ['grey', 'ochre'], tags: ['flat face', 'tufted ears', 'thick tail'], habitat: 'stone' }),
+  s('equid', 'zebras and wild horses', ['mammals', 'wildlife'], 2, { taxon: 'Equidae', text: ['Equus quagga', 'Equus grevyi', 'Equus ferus przewalskii', 'Equus kiang'], quality: true, popular: true, moods: ['peaceful', 'whimsical'], colours: ['black', 'white', 'ochre'], tags: ['stripe rhythm', 'arched neck', 'upright mane'], habitat: 'meadow', cx: 3 }),
+  s('antelope', 'antelopes, wild goats and sheep', ['mammals', 'wildlife'], 2, { taxon: 'Bovidae', text: ['Capra ibex', 'Rupicapra rupicapra', 'Oryx gazella', 'Aepyceros melampus', 'Tragelaphus strepsiceros', 'Ovis canadensis'], quality: true, popular: true, moods: ['peaceful', 'mysterious'], colours: ['brown', 'ochre', 'white'], tags: ['curved horns', 'cliff stance', 'facial markings'], habitat: 'stone' }),
+  s('bison', 'bison, buffalo and musk oxen', ['mammals', 'wildlife'], 3, { taxon: 'Bovini', text: ['Bison bonasus', 'Bison bison', 'Syncerus caffer', 'Ovibos moschatus', 'Bos mutus'], quality: true, popular: true, moods: ['mysterious', 'melancholic'], colours: ['brown', 'black'], tags: ['humped shoulders', 'shaggy mane', 'massive head'], habitat: 'meadow', cx: 1 }),
+  s('elephant', 'elephants', ['mammals', 'wildlife'], 1, { taxon: 'Elephantidae', text: ['Loxodonta africana', 'Elephas maximus'], quality: true, popular: true, moods: ['peaceful', 'nostalgic'], colours: ['grey', 'brown'], tags: ['wrinkled skin', 'fan ears', 'column legs'], habitat: 'meadow' }),
+  s('rhino-hippo', 'rhinos, hippos and tapirs', ['mammals', 'wildlife', 'strange'], 3, { taxon: 'Rhinocerotidae', text: ['Ceratotherium simum', 'Diceros bicornis', 'Rhinoceros unicornis', 'Hippopotamus amphibius', 'Tapirus terrestris', 'Tapirus indicus'], quality: true, popular: true, moods: ['whimsical', 'mysterious'], colours: ['grey', 'brown'], tags: ['armour-like folds', 'barrel body', 'short legs'], habitat: 'wetland', cx: 1 }),
+  s('giraffe', 'giraffes and okapis', ['mammals', 'wildlife'], 2, { taxon: 'Giraffidae', text: ['Giraffa', 'Okapia johnstoni'], quality: true, popular: true, moods: ['whimsical', 'peaceful'], colours: ['ochre', 'brown', 'white'], tags: ['patchwork coat', 'long diagonals', 'ossicones'], habitat: 'meadow', cx: 3 }),
+  s('macaque', 'Japanese macaques', ['mammals', 'jpnature', 'wildlife'], 2, { taxon: 'Macaca fuscata', text: ['Macaca fuscata'], ja: ['ニホンザル'], quality: true, popular: true, moods: ['whimsical', 'nostalgic', 'peaceful'], colours: ['grey', 'red', 'white'], tags: ['expressive face', 'huddled group', 'thick fur'], habitat: 'forest' }),
+  s('primate', 'apes, monkeys and lemurs', ['mammals', 'wildlife'], 2, { taxon: 'Primates', text: ['Gorilla beringei', 'Pongo', 'Lemur catta', 'Mandrillus sphinx', 'Propithecus', 'Nasalis larvatus', 'Theropithecus gelada'], quality: true, popular: true, moods: ['whimsical', 'melancholic'], colours: ['brown', 'black', 'ochre'], tags: ['hands and gesture', 'expressive face', 'long limbs'], habitat: 'canopy', cx: 3 }),
+  s('seal', 'seals, sea lions and walruses', ['mammals', 'wildlife'], 2, { taxon: 'Pinnipedia', text: ['Phoca vitulina', 'Halichoerus grypus', 'Mirounga', 'Odobenus rosmarus', 'Zalophus californianus'], ja: ['ゴマフアザラシ'], quality: true, popular: true, moods: ['whimsical', 'peaceful'], colours: ['grey', 'brown', 'blue'], tags: ['spindle body', 'whiskers', 'wet sheen'], habitat: 'coast', cx: 1 }),
+  s('whale', 'whales and dolphins', ['mammals', 'wildlife'], 3, { taxon: 'Cetacea', text: ['Megaptera novaeangliae', 'Orcinus orca', 'Physeter macrocephalus', 'Tursiops truncatus'], quality: true, popular: true, moods: ['mysterious', 'peaceful'], colours: ['blue', 'grey', 'black'], tags: ['fluke silhouette', 'arched back', 'water breaking'], habitat: 'coast', cx: 1 }),
+  s('mustelid', 'otters, badgers and martens', ['mammals', 'wildlife', 'hidden'], 3, { taxon: 'Mustelidae', text: ['Lutra lutra', 'Meles meles', 'Martes martes', 'Enhydra lutris', 'Gulo gulo', 'Mustela erminea'], ja: ['ニホンアナグマ', 'ホンドテン'], quality: true, popular: true, moods: ['whimsical', 'mysterious'], colours: ['brown', 'black', 'white'], tags: ['long flexible body', 'short legs', 'masked face'], habitat: 'stream' }),
+  s('kangaroo', 'kangaroos, wombats and koalas', ['mammals', 'wildlife'], 2, { taxon: 'Diprotodontia', text: ['Macropus giganteus', 'Osphranter rufus', 'Vombatus ursinus', 'Phascolarctos cinereus'], quality: true, popular: true, moods: ['whimsical', 'peaceful'], colours: ['grey', 'brown', 'ochre'], tags: ['balancing tail', 'folded forelimbs', 'rounded bulk'], habitat: 'meadow', cx: 1 }),
+  s('odd-mammal', 'anteaters, sloths, pangolins and armadillos', ['mammals', 'wildlife', 'strange'], 4, { taxon: 'Pilosa', text: ['Myrmecophaga tridactyla', 'Bradypus', 'Manis', 'Dasypus novemcinctus', 'Orycteropus afer', 'Tamandua'], quality: true, popular: true, moods: ['whimsical', 'eerie'], colours: ['grey', 'brown', 'ochre'], tags: ['strange silhouette', 'overlapping scales', 'hooked claws'], habitat: 'canopy', cx: 3 }),
+  s('camelid', 'camels, guanacos and vicuñas', ['mammals', 'wildlife'], 3, { taxon: 'Camelidae', text: ['Camelus bactrianus', 'Camelus dromedarius', 'Lama guanicoe', 'Vicugna vicugna'], quality: true, popular: true, moods: ['peaceful', 'nostalgic'], colours: ['ochre', 'brown'], tags: ['long neck curve', 'humps', 'knobbly knees'], habitat: 'stone' }),
+  s('steppe-oddity', 'saigas, takins and other improbable grazers', ['mammals', 'wildlife', 'strange'], 5, { taxon: 'Saiga tatarica', text: ['Saiga tatarica', 'Budorcas taxicolor', 'Pantholops hodgsonii', 'Litocranius walleri', 'Hydropotes inermis', 'Babyrousa'], quality: true, popular: true, moods: ['eerie', 'whimsical'], colours: ['ochre', 'brown', 'grey'], tags: ['strange silhouette', 'swollen nose', 'tusks or odd horns'], habitat: 'meadow' }),
+
   // ───────── microscopic worlds
   s('diatoms', 'diatoms', ['micro', 'strange'], 5, { taxon: 'Bacillariophyceae', text: ['diatoms microscope', 'diatom arrangement darkfield'], ja: ['珪藻'], bhl: 'Diatomaceae', scale: 'macro', moods: ['mysterious', 'peaceful'], colours: ['ochre', 'blue', 'black'], tags: ['glass geometry', 'radial symmetry', 'fine striation'], habitat: 'pond', cx: 3 }),
   s('rotifers', 'rotifers', ['micro', 'hidden'], 5, { taxon: 'Rotifera', text: ['rotifer microscope'], ja: ['ワムシ'], scale: 'macro', moods: ['whimsical', 'mysterious'], colours: ['grey', 'ochre'], tags: ['wheel crown', 'transparent body', 'telescoping foot'], habitat: 'pond' }),
@@ -236,6 +265,7 @@ export const SEED_BY_ID: Record<string, Seed> = Object.fromEntries(SEEDS.map((x)
 
 export const CATEGORIES: { id: CategoryId; label: string; ja: string }[] = [
   { id: 'wildlife', label: 'Wildlife', ja: '野生' },
+  { id: 'mammals', label: 'Large mammals', ja: '獣' },
   { id: 'plants', label: 'Plants & botany', ja: '植物' },
   { id: 'insects', label: 'Insects & spiders', ja: '虫' },
   { id: 'fungi', label: 'Fungi, lichens & mosses', ja: '菌・苔' },
@@ -318,7 +348,7 @@ export const REGION_PLACES: Record<string, { place: string; label: string; ja?: 
 };
 
 /** Categories whose subjects are living things photographed in the wild. */
-export const NATURE_CATS: CategoryId[] = ['wildlife', 'plants', 'insects', 'fungi', 'herps', 'birds', 'forests', 'hidden'];
+export const NATURE_CATS: CategoryId[] = ['wildlife', 'mammals', 'plants', 'insects', 'fungi', 'herps', 'birds', 'forests', 'hidden'];
 
 /** Environment subjects that give context to something found in each habitat (Moodboard). */
 export const ENV_FOR: Record<Habitat, string[]> = {
