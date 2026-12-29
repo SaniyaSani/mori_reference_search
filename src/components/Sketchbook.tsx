@@ -3,21 +3,34 @@ import { useEffect, useRef, useState } from 'react';
 import type { RefImage } from '@/lib/types';
 import type { Drawing, DrawingsApi } from './drawings';
 import { sourceShort } from './Gallery';
+import { Studio } from './Studio';
 
 const day = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** Shows a drawing; cleaned-up drawings cycle their frames so the lines wiggle. */
+export function Mine({ d, alt }: { d: Drawing; alt: string }) {
+  const [k, setK] = useState(0);
+  const frames = d.frames ?? [];
+  useEffect(() => {
+    if (frames.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => setK((x) => (x + 1) % frames.length), 125);
+    return () => clearInterval(id);
+  }, [frames.length]);
+  if (frames.length < 2) return <img src={d.url} alt={alt} loading="lazy" />;
+  return <span className="boilstack">{frames.map((u, i) => <img key={u} src={u} alt={i ? '' : alt} style={{ opacity: i === k ? 1 : 0 }} />)}</span>;
+}
 
 /** Two buttons: open the phone camera directly, or pick an existing photo. */
 export function AddDrawing({ reference, drawings, toast, compact }: { reference: RefImage; drawings: DrawingsApi; toast: (m: string) => void; compact?: boolean }) {
   const cam = useRef<HTMLInputElement>(null), lib = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const take = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const [file, setFile] = useState<File | null>(null);
+  const busy = Boolean(file);
+  const take = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
-    setBusy(true);
-    try { await drawings.add(file, reference); toast('Added to your sketchbook.'); }
-    catch (err) { toast((err as Error).message || 'Could not save this photo.'); }
-    finally { setBusy(false); }
+    if (!f) return;
+    if (!f.type.startsWith('image/')) { toast('Please choose an image.'); return; }
+    setFile(f); // the studio asks: keep the photo, or clean it up
   };
   return (
     <div className={`add-drawing${compact ? ' compact' : ''}`}>
@@ -26,9 +39,10 @@ export function AddDrawing({ reference, drawings, toast, compact }: { reference:
       <input ref={lib} type="file" accept="image/*" hidden onChange={take} aria-label="Choose a photo of your drawing" />
       <button className="act cam" disabled={busy} onClick={() => cam.current?.click()}>
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-        {busy ? 'Saving…' : 'Photograph my drawing'}
+        Photograph my drawing
       </button>
       <button className="act" disabled={busy} onClick={() => lib.current?.click()}>From photos</button>
+      {file && <Studio file={file} reference={reference} drawings={drawings} toast={toast} onDone={() => setFile(null)} />}
     </div>
   );
 }
@@ -44,7 +58,7 @@ export function Sketchbook({ drawings, onOpenRef, toast }: { drawings: DrawingsA
         {drawings.items.map((d) => (
           <article key={d.id} className="pair">
             <button className="pair-mine" onClick={() => setOpen(d)} aria-label={`Open your drawing of ${d.ref.title}`}>
-              <img src={d.url} alt={`Your drawing of ${d.ref.title}`} loading="lazy" />
+              <Mine d={d} alt={`Your drawing of ${d.ref.title}`} />
             </button>
             <button className="pair-ref" onClick={() => onOpenRef(d.ref)} aria-label={`Open the reference: ${d.ref.title}`}>
               <img className="ref" src={d.ref.thumb} alt={d.ref.title} loading="lazy" referrerPolicy="no-referrer" />
@@ -82,7 +96,7 @@ function Compare({ d, onClose, onOpenRef, onDelete }: { d: Drawing; onClose: () 
         </div>
       </div>
       <div className="compare-stage">
-        <figure><img src={d.url} alt={`Your drawing of ${d.ref.title}`} /><figcaption>Your drawing · {day(d.at)}</figcaption></figure>
+        <figure><div className="compare-mine"><Mine d={d} alt={`Your drawing of ${d.ref.title}`} /></div><figcaption>Your drawing · {day(d.at)}</figcaption></figure>
         <figure>
           <button onClick={() => onOpenRef(d.ref)} aria-label="Open the reference in the viewer"><img className="ref" src={d.ref.full || d.ref.thumb} alt={d.ref.title} referrerPolicy="no-referrer" /></button>
           <figcaption>{d.ref.title} · {d.ref.author} · {d.ref.license.label}</figcaption>

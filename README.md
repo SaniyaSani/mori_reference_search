@@ -40,6 +40,13 @@ the browser to at most 1800 px and stored in IndexedDB on that device together w
 title, author, licence and link. Nothing is uploaded, so drawings do not sync between devices and are
 lost if the browser's site data is cleared.
 
+**Studio (clean-up, wiggle & colour).** After taking the photo you choose between keeping it as it is
+and cleaning it up (`src/components/Studio.tsx`). Clean-up flattens paper shadows, turns the page
+white and keeps the ink; the lines then "boil" (the picture is re-sampled through a few random
+displacement maps, 8 times a second) and any closed area is filled with one tap. Colours come from the
+reference's own palette, a base set, or a custom picker. Sliders: line strength, close gaps, wiggle.
+Saved drawings keep three wiggle frames and tremble in the sketchbook too.
+
 In the viewer: zoom and pan (wheel, pinch, double-tap, `+`/`-`), fullscreen, grayscale for value
 studies, a colour palette read from the image, copyable credit line, download where the licence
 allows, "more like this", and hiding a subject or species.
